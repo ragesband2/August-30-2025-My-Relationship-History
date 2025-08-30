@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relationship History Table</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f0f0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 15px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #4CAF50;
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        tr:hover {
+            background-color: #e3f2fd;
+            cursor: pointer;
+        }
+
+        .relationship-number {
+            font-weight: bold;
+            color: #d32f2f;
+        }
+
+        .image-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .image-container img {
+            max-width: 80%;
+            max-height: 80%;
+            border-radius: 10px;
+            transition: transform 0.3s ease;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+        }
+
+        .text-effect {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 2s ease;
+        }
+
+        .text-effect.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .color-change {
+            animation: colorShift 2s infinite alternate;
+        }
+
+        @keyframes colorShift {
+            0% { color: #ff5722; }
+            25% { color: #2196f3; }
+            50% { color: #4caf50; }
+            75% { color: #ffeb3b; }
+            100% { color: #9c27b0; }
+        }
+
+        .glow-effect {
+            filter: drop-shadow(0 0 10px currentColor);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 5px currentColor); }
+            to { filter: drop-shadow(0 0 20px currentColor); }
+        }
+
+        .voice-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #333;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            display: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 5px;
+            background-color: #ddd;
+            position: relative;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #4CAF50;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>My Relationship History</h1>
+        
+        <div class="table-container">
+            <table id="relationshipsTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Ex Number</th>
+                        <th>Period</th>
+                        <th>Description</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Data will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="voice-indicator" id="voiceIndicator">
+            <span id="currentVoice">AI Voice Playing...</span>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="image-container" id="imageContainer">
+        <span class="close-btn">&times;</span>
+        <img id="expandedImage" src="" alt="">
+    </div>
+
+    <script>
+        // Relationship data based on your description
+        const relationships = [
+            {
+                number: 1,
+                period: "Grade 9",
+                description: "Senior High Grade 12",
+                details: "Bipolar bisexual with girlfriend and boyfriend"
+            },
+            {
+                number: 2,
+                period: "College LPU",
+                description: "Self love phase, immature graduation",
+                details: "Used me but wasn't ready for commitment"
+            },
+            {
+                number: 3,
+                period: "Various periods",
+                description: "Third party involvement",
+                details: "Red flag - pursued despite not wanting commitment"
+            },
+            {
+                number: 4,
+                period: "Intramuros",
+                description: "Had boyfriend but broke up after confession",
+                details: "Confusion between third party and original partner"
+            },
+            {
+                number: 5,
+                period: "Lavanderia",
+                description: "PLM Nursing student",
+                details: "50/50 risk, couldn't move on since 9 years ago"
+            },
+            {
+                number: 6,
+                period: "Alfonso whiskey incident",
+                description: "Closed door immediately",
+                details: "Third party present, couldn't express feelings properly"
+            },
+            {
+                number: 7,
+                period: "Freedom Wall bullying",
+                description: "Had boyfriend already",
+                details: "No forever, utak mapurol bisto 50/50"
+            },
+            {
+                number: 8,
+                period: "4th Year 2nd Sem",
+                description: "Bigamy discovery",
+                details: "Z-axis crush, monogamy-bigamy-polygamy era"
+            },
+            {
+                number: 9,
+                period: "Post-discovery",
+                description: "9-year heartbreak resolution",
+                details: "Moved on to polygamy concept, thyroid cancer survivor"
+            }
+        ];
+
+        // Populate table
+        function populateTable() {
+            const tbody = document.querySelector('#relationshipsTable tbody');
+            
+            relationships.forEach((rel, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><span class="relationship-number">${rel.number}</span></td>
+                    <td>${rel.number}th Ex</td>
+                    <td>${rel.period}</td>
+                    <td>${rel.description}</td>
+                    <td>${rel.details}</td>
+                `;
+                
+                row.addEventListener('click', () => showDetails(index));
+                tbody.appendChild(row);
+            });
+        }
+
+        // Show expanded details with effects
+        function showDetails(index) {
+            const rel = relationships[index];
+            const container = document.getElementById('imageContainer');
+            const img = document.getElementById('expandedImage');
+            
+            // Set image source (using placeholder images)
+            img.src = `https://picsum.photos/seed/ex${index + 1}/800/600.jpg`;
+            
+            // Show container
+            container.style.display = 'flex';
+            
+            // Apply text effects
+            setTimeout(() => {
+                applyTextEffects(rel);
+                startVoiceNarration(rel);
+            }, 500);
+        }
+
+        // Apply visual effects to text
+        function applyTextEffects(rel) {
+            const container = document.getElementById('imageContainer');
+            let textContent = `
+                <h2 style="font-size: 2em; margin-bottom: 20px;">Ex ${rel.number}: ${rel.description}</h2>
+                <p class="text-effect" style="font-size: 1.2em; line-height: 1.6;">
+                    Period: ${rel.period}<br>
+                    Details: ${rel.details}<br><br>
+                    Emotional Impact: Complex relationship with lasting effects<br>
+                    Current Status: Processed and documented
+                </p>
+            `;
+            
+            container.innerHTML += textContent;
+            
+            // Trigger animations
+            setTimeout(() => {
+                const textElement = container.querySelector('.text-effect');
+                textElement.classList.add('active');
+                textElement.classList.add('color-change');
+                textElement.classList.add('glow-effect');
+            }, 1000);
+        }
+
+        // Simulate AI voice narration
+        function startVoiceNarration(rel) {
+            const indicator = document.getElementById('voiceIndicator');
+            const progressFill = document.getElementById('progressFill');
+            const currentVoice = document.getElementById('currentVoice');
+            
+            indicator.style.display = 'block';
+            currentVoice.textContent = `Narrating Ex ${rel.number} story...`;
+            
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 2;
+                progressFill.style.width = `${progress}%`;
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        indicator.style.display = 'none';
+                        progressFill.style.width = '0%';
+                    }, 1000);
+                }
+            }, 100);
+        }
+
+        // Close image container
+        document.querySelector('.close-btn').addEventListener('click', () => {
+            document.getElementById('imageContainer').style.display = 'none';
+            document.getElementById('imageContainer').innerHTML = '<span class="close-btn">&times;</span><img id="expandedImage" src="" alt="">';
+        });
+
+        // Initialize table on page load
+        window.onload = populateTable;
+    </script>
+</body>
+</html>
